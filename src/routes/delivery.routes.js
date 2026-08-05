@@ -13,6 +13,35 @@ router.get('/commandes-pretes', authMiddleware, requireRole('LIVREUR'), async (r
   res.json(orders);
 });
 
+// Ajoute cette route dans delivery.routes.js
+// AVANT la route /:orderId/accepter
+
+// GET /api/deliveries/mes-livraisons — livraisons en cours du livreur connecté
+router.get('/mes-livraisons', authMiddleware, requireRole('LIVREUR'), async (req, res) => {
+  try {
+    const livreurProfil = await prisma.livreurProfil.findUnique({ where: { userId: req.user.id } });
+    if (!livreurProfil) return res.status(404).json({ error: 'Profil livreur introuvable.' });
+
+    const deliveries = await prisma.delivery.findMany({
+      where: {
+        livreurId: livreurProfil.id,
+        deliveredAt: null, // pas encore livrées
+      },
+      include: {
+        order: {
+          include: { business: true },
+        },
+      },
+    });
+
+    // Retourner les commandes associées
+    const orders = deliveries.map(d => d.order);
+    res.json(orders);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Erreur lors du chargement des livraisons.' });
+  }
+});
 // POST /api/deliveries/:orderId/accepter
 router.post('/:orderId/accepter', authMiddleware, requireRole('LIVREUR'), async (req, res) => {
   try {
