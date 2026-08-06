@@ -38,6 +38,9 @@ model User {
   business      Business?
   livreurProfil LivreurProfil?
   orders        Order[]   @relation("ClientOrders")
+
+clientDemandes    DemandeCoursier[] @relation("ClientDemandes")
+livreurDemandes   DemandeCoursier[] @relation("LivreurDemandes")
 }
 
 model Business {
@@ -125,4 +128,27 @@ model Delivery {
   pickedUpAt       DateTime?
   deliveredAt      DateTime?
   createdAt        DateTime       @default(now())
+}
+
+model DemandeCoursier {
+  id                  String   @id @default(uuid())
+  client              User     @relation("ClientDemandes", fields: [clientId], references: [id])
+  clientId            String
+  livreur             User?    @relation("LivreurDemandes", fields: [livreurId], references: [id])
+  livreurId           String?
+
+  description         String
+  adresseRamassage    String
+  latitudeRamassage   Float
+  longitudeRamassage  Float
+  adresseLivraison    String
+  latitudeLivraison   Float
+  longitudeLivraison  Float
+  telephoneContact    String
+  nomContact          String?
+
+  statut              String   @default("EN_ATTENTE")
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 }

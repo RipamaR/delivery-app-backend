@@ -36,3 +36,5 @@ const PORT = process.env.PORT || 4000;
 server.listen(PORT, () => {
   console.log(`Serveur démarré sur http://localhost:${PORT}`);
 });
+const coursierRoutes = require('./routes/coursier.routes');
+app.use('/api/coursier', coursierRoutes);
